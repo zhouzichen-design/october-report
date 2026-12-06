@@ -132,7 +132,7 @@ li + li { margin-top: .3rem; }
 
 .chapters { display: flex; gap: .125rem; min-width: 0; }
 .short-label { display: none; }
-.chapters a, .archive-link {
+.chapters a, .archive-link, .report-chapters a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -142,11 +142,20 @@ li + li { margin-top: .3rem; }
   font-weight: 575;
   white-space: nowrap;
 }
-.chapters a { color: var(--muted); }
-.chapters a[aria-current] { background: var(--panel); color: var(--ink); font-weight: 725; }
+:is(.chapters, .report-chapters) a { position: relative; color: var(--muted); }
+:is(.chapters, .report-chapters) a::after {
+  content: "";
+  position: absolute;
+  inset: auto .55rem 0;
+  height: 2px;
+  background: var(--accent);
+  scale: 0 1;
+}
+:is(.chapters, .report-chapters) a[aria-current] { background: var(--panel); color: var(--ink); font-weight: 725; }
+:is(.chapters, .report-chapters) a[aria-current]::after { scale: 1 1; }
 .archive-link { justify-self: end; padding-inline-end: 0; color: var(--accent); }
 @media (hover: hover) {
-  .chapters a:hover { background: var(--panel); color: var(--ink); }
+  :is(.chapters, .report-chapters) a:hover { background: var(--panel); color: var(--ink); }
   .archive-link:hover { text-decoration: underline; text-underline-offset: .25em; }
 }
 
@@ -373,6 +382,67 @@ section[id] {
   color: var(--accent);
   font-size: .875rem;
 }
+.report-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: .875rem;
+}
+.report-link:is(:hover, :focus-visible), .preview-image[data-report]:is(:hover, :focus-visible) span {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.report-viewer {
+  width: min(96vw, 94rem);
+  height: 92dvh;
+  max-width: none;
+  max-height: none;
+  padding: clamp(.4rem, 1.2vw, 1rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--page);
+}
+.report-viewer::backdrop { background: rgb(0 0 0 / 72%); }
+.report-viewer[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.report-frame { width: 100%; height: 100%; min-width: 0; min-height: 0; border: 1px solid var(--line); }
+.report-actions { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .55rem; }
+.report-actions a, .report-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font: inherit;
+}
+.report-actions a { text-decoration: underline; text-underline-offset: .22em; }
+.report-actions button { padding-inline: .75rem; border: 1px solid var(--line); background: var(--page); cursor: pointer; }
+.report-actions [data-presentation-zoom] { display: none; margin-inline-start: auto; }
+@media (max-width: 900px) {
+  .report-actions [data-presentation-zoom]:not([hidden]) { display: inline-flex; }
+}
+.report-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.report-chapters:not(:empty) {
+  display: flex;
+  overflow-x: auto;
+  gap: .125rem;
+  border-block: 1px solid var(--line);
+  margin-bottom: .55rem;
+}
+.report-chapters a { flex: none; }
+.report-chapters a:focus-visible { outline-offset: -2px; }
+html:has(.report-viewer[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.chapters, .report-chapters) a { transition: background-color 140ms ease-out, color 140ms ease-out; }
+  :is(.chapters, .report-chapters) a::after { transition: scale 160ms ease-out; }
+  .report-viewer[open] { animation: report-in 180ms ease-out; }
+  @keyframes report-in { from { opacity: 0; scale: .99; } }
+}
 .mini { gap: .6rem; margin-top: 1.05rem; }
 .mini > div { padding-top: .55rem; border-top: 1px solid var(--line); }
 .mini b { display: block; font-size: clamp(1.125rem, 1.9vw, 1.5rem); }
@@ -463,7 +533,7 @@ section[id] {
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .topbar { position: static; }
   .topbar-inner { display: block; padding-inline: 0; }
-  .chapters, .archive-link, .skip-link { display: none; }
+  .chapters, .archive-link, .skip-link, .report-viewer { display: none; }
   main { padding-inline: 0; }
   .hero, section[id] { padding-block: 1.55rem; }
   .hero h1 { font-size: 2.75rem; }
@@ -547,12 +617,12 @@ section[id] {
     <div class="project-grid">
       <article class="project"><div class="no">04.1 / SMART SPEC SHEET</div><h3>智能出制单：技术闭环</h3><p>智能出制单已完成技术闭环，并已递交相关设计伙伴使用，把 AI 能力从款式创作推进到制单环节。</p><div class="status">已递交设计伙伴</div></article>
       <article class="project"><div class="no">04.2 / HOME DATA</div><h3>HOME 产品线款式打标素材</h3><p>为 HOME 产品线整理 2021 年至今全部线下款式的打标素材，形成标签与提示词数据，便于款式检索、复用与后续 AI 生成。</p><div class="mini"><div><b>3,924</b><span>条打标素材</span></div><div><b>2021–今</b><span>全部线下款式</span></div></div><div class="status">已交付 HOME 产品线</div></article>
-      <article class="project"><div class="no">04.3 / IMPACT REVIEW</div><h3>巴拉智绘应用成效汇报（大会版）</h3><p>以 12 位使用者、38 张案例原图梳理平台价值：核心设计任务耗时缩减 50%–98%，城市户外设计现阶段 65% 草图由 AI 生成，用品线 AI 辅助图案产品订货会定量 6,660。</p><div class="status">已完成汇报材料</div></article>
+      <article class="project"><div class="no">04.3 / IMPACT REVIEW</div><h3>巴拉智绘应用成效汇报（大会版）</h3><p>以 12 位使用者、38 张案例原图梳理平台价值：核心设计任务耗时缩减 50%–98%，城市户外设计现阶段 65% 草图由 AI 生成，用品线 AI 辅助图案产品订货会定量 6,660。</p><a class="report-link" href="assets/canvas-impact-original.html" data-report="巴拉智绘应用成效汇报（大会版）" target="_blank" rel="noopener">查看完整报告 ↗</a></article>
     </div>
   </section>
 
   <section id="outdoor"><div class="section-head"><div><div class="section-index">04.4 / URBAN OUTDOOR</div><h2>城市户外产品线 Q4 趋势报告</h2></div><p>为城市户外产品线完成 Q4 服装开发趋势报告，以淘宝在售数据为样本，给出品类、价格与色彩的开发建议。</p></div>
-    <article class="media-card"><figure><a class="preview-image" href="assets/trend.jpg" target="_blank" rel="noopener"><img src="assets/trend.jpg" alt="Q4 服装开发趋势报告核心结论页：外套 49% 含羽绒，内搭 40% 带保暖触感，裤装 30% 主打防水防泼水"><span>查看大图 ↗</span></a></figure><div class="media-caption"><h3>Q4 开发主线：轻量填充外套 + 可外穿中层 + 功能裤</h3><p>覆盖安踏、斐乐、迪桑特、萨洛蒙、可隆等 15 个户外品牌，按外套、内搭、裤装拆解面料、版型、价格带与色彩，并按专业户外、城市通勤、年轻复古、儿童户外四条线给出换面料、颜色与价位的建议。</p><div class="mini"><div><b>258</b><span>款在售样本</span></div><div><b>15</b><span>个户外品牌</span></div><div><b>3</b><span>个品类</span></div><div><b>29</b><span>页报告</span></div></div></div></article>
+    <article class="media-card"><figure><a class="preview-image" href="assets/q4-outdoor-original.pdf" data-report="城市户外产品线 Q4 趋势报告" data-reader="assets/q4-outdoor/index.html" target="_blank" rel="noopener"><img src="assets/trend.jpg" alt="Q4 服装开发趋势报告核心结论页：外套 49% 含羽绒，内搭 40% 带保暖触感，裤装 30% 主打防水防泼水"><span>查看完整报告 ↗</span></a></figure><div class="media-caption"><h3>Q4 开发主线：轻量填充外套 + 可外穿中层 + 功能裤</h3><p>覆盖安踏、斐乐、迪桑特、萨洛蒙、可隆等 15 个户外品牌，按外套、内搭、裤装拆解面料、版型、价格带与色彩，并按专业户外、城市通勤、年轻复古、儿童户外四条线给出换面料、颜色与价位的建议。</p><div class="mini"><div><b>258</b><span>款在售样本</span></div><div><b>15</b><span>个户外品牌</span></div><div><b>3</b><span>个品类</span></div><div><b>29</b><span>页报告</span></div></div></div></article>
   </section>
 
   <section id="licensed-ip"><div class="section-head"><div><div class="section-index">04.5 / LICENSED IP</div><h2>女中童 Hello Kitty 专项支持</h2></div><p>支持女中童产品线的 Hello Kitty 专项，用平台能力服务授权 IP 的视觉开发。</p></div>
@@ -566,6 +636,17 @@ section[id] {
   <section id="next"><div class="section-head"><div><div class="section-index">06 / NEXT MOVES</div><h2>下一阶段重点</h2></div><p>在 10 月打下的基础上，继续把新能力推进到业务日常。</p></div><div class="roadmap"><div class="roadmap-item"><div class="phase">01 / VISION</div><h3>巴拉视界持续迭代</h3><p>以模特渲染沉淀巴拉模特库，推动角色演绎与服装动态展示进入实际业务出图。</p></div><div class="roadmap-item"><div class="phase">02 / DELIVERY</div><h3>智能出制单落地</h3><p>跟进设计伙伴的使用反馈，打磨制单准确度，推进更大范围使用。</p></div><div class="roadmap-item"><div class="phase">03 / SCALE</div><h3>覆盖剩余用户与品类</h3><p>覆盖剩余 7 位未使用设计师，并以平角裤、鞋品专项为样板继续扩展细分品类。</p></div></div></section>
   <div class="footer"><span>BALABALA / AI创意设计</span><span>OCTOBER 2026 · INTERNAL REPORT</span></div>
 </main>
+<dialog class="report-viewer" aria-label="完整报告">
+  <div>
+    <form class="report-actions" method="dialog">
+      <a target="_blank" rel="noopener">在新标签页打开 ↗</a>
+      <button type="button" data-presentation-zoom aria-pressed="false" hidden>放大</button>
+      <button autofocus>关闭报告</button>
+    </form>
+    <nav class="report-chapters" aria-label="报告目录"></nav>
+  </div>
+  <iframe class="report-frame" name="embedded-report" title="完整报告" allowfullscreen></iframe>
+</dialog>
 <!-- report-nav:start -->
 <style>
 html body .rn-bar{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;display:flex;align-items:stretch;height:44px;max-width:calc(100vw - 24px);margin:0;padding:0 4px;background:rgba(17,17,17,.9);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);color:#f3f2ee;border:1px solid rgba(255,255,255,.08);border-radius:999px;box-shadow:0 12px 32px rgba(0,0,0,.18);font:500 12px/1 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",Arial,sans-serif;letter-spacing:.08em;-webkit-font-smoothing:antialiased;transition:opacity .3s,transform .3s}
@@ -589,30 +670,37 @@ html body .rn-space{height:84px}
     const links = [...nav.querySelectorAll('a')];
     const sections = links.map(link => document.querySelector(link.hash));
     const header = document.querySelector('.topbar');
-    let observer;
+    let pending = false;
 
-    function observeChapters() {
-      observer?.disconnect();
-      const offset = Math.min(innerHeight - 1, Math.ceil(header.getBoundingClientRect().bottom + 50));
-      observer = new IntersectionObserver(() => {
-        const active = sections.findLastIndex(section => section.getBoundingClientRect().top <= offset);
-        links.forEach((link, index) => {
-          if (index === active) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
-        });
-        const link = links[active];
-        if (!link) return;
-        const { left, right } = link.getBoundingClientRect();
-        const bounds = nav.getBoundingClientRect();
-        if (left < bounds.left || right > bounds.right) {
-          nav.scrollLeft += (left + right - bounds.left - bounds.right) / 2;
-        }
-      }, { rootMargin: `-${offset}px 0px -${innerHeight - offset - 1}px 0px` });
-      sections.forEach(section => observer.observe(section));
+    function updateChapter() {
+      pending = false;
+      const offset = Math.ceil(header.getBoundingClientRect().bottom + 50);
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const active = atEnd ? sections.length - 1 : sections.findLastIndex(section => section.getBoundingClientRect().top <= offset);
+      const link = links[active];
+      const previous = nav.querySelector('[aria-current]');
+      if (link === previous) return;
+      previous?.removeAttribute('aria-current');
+      if (!link) return;
+      link.setAttribute('aria-current', 'location');
+      const { left, right } = link.getBoundingClientRect();
+      const bounds = nav.getBoundingClientRect();
+      if (left < bounds.left || right > bounds.right) {
+        nav.scrollLeft += (left + right - bounds.left - bounds.right) / 2;
+      }
     }
 
-    addEventListener('resize', observeChapters);
-    observeChapters();
+    function queueChapterUpdate() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(updateChapter);
+    }
+
+    addEventListener('scroll', queueChapterUpdate, { passive: true });
+    addEventListener('resize', queueChapterUpdate);
+    addEventListener('load', queueChapterUpdate);
+    queueChapterUpdate();
   </script>
+  <script src="assets/report-viewer.js" defer></script>
 </body>
 </html>
